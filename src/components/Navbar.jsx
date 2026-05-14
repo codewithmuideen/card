@@ -5,8 +5,9 @@ import { useModal } from '../context/ModalContext.jsx'
 
 const links = [
   { to: '/', label: 'Home', end: true },
-  { to: '/buy-cards', label: 'Buy Cards' },
   { to: '/about', label: 'About' },
+  { action: 'validate', label: 'Validate Card' },
+  { to: '/buy-cards', label: 'Buy Cards' },
 ]
 
 export default function Navbar() {
@@ -39,21 +40,28 @@ export default function Navbar() {
         </Link>
 
         <nav className="hidden lg:flex items-center gap-1">
-          {links.map(l => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              end={l.end}
-              className={({ isActive }) =>
-                `px-4 py-2 rounded-lg text-sm font-semibold transition ${isActive ? 'text-brand-700 bg-brand-50' : 'text-ink-700 hover:text-brand-700 hover:bg-brand-50'}`
-              }
-            >
-              {l.label}
-            </NavLink>
-          ))}
-          <button onClick={handleValidate} className="px-4 py-2 rounded-lg text-sm font-semibold text-ink-700 hover:text-brand-700 hover:bg-brand-50 transition">
-            Validate Card
-          </button>
+          {links.map(l =>
+            l.action === 'validate' ? (
+              <button
+                key={l.label}
+                onClick={handleValidate}
+                className="px-4 py-2 rounded-lg text-sm font-semibold text-ink-700 hover:text-brand-700 hover:bg-brand-50 transition"
+              >
+                {l.label}
+              </button>
+            ) : (
+              <NavLink
+                key={l.to}
+                to={l.to}
+                end={l.end}
+                className={({ isActive }) =>
+                  `px-4 py-2 rounded-lg text-sm font-semibold transition ${isActive ? 'text-brand-700 bg-brand-50' : 'text-ink-700 hover:text-brand-700 hover:bg-brand-50'}`
+                }
+              >
+                {l.label}
+              </NavLink>
+            )
+          )}
         </nav>
 
         <div className="hidden lg:flex items-center gap-2">
@@ -79,22 +87,29 @@ export default function Navbar() {
       {/* Mobile menu */}
       <div className={`lg:hidden overflow-hidden transition-[max-height,opacity] duration-300 ${open ? 'max-h-[80vh] opacity-100' : 'max-h-0 opacity-0'}`}>
         <div className="container-wide pb-5 pt-2 flex flex-col gap-1">
-          {links.map(l => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              end={l.end}
-              onClick={() => setOpen(false)}
-              className={({ isActive }) =>
-                `px-4 py-3 rounded-xl text-base font-semibold transition ${isActive ? 'text-brand-700 bg-brand-50' : 'text-ink-800 hover:bg-ink-50'}`
-              }
-            >
-              {l.label}
-            </NavLink>
-          ))}
-          <button onClick={handleValidate} className="text-left px-4 py-3 rounded-xl text-base font-semibold text-ink-800 hover:bg-ink-50">
-            Validate Card
-          </button>
+          {links.map(l =>
+            l.action === 'validate' ? (
+              <button
+                key={l.label}
+                onClick={handleValidate}
+                className="text-left px-4 py-3 rounded-xl text-base font-semibold text-ink-800 hover:bg-ink-50"
+              >
+                {l.label}
+              </button>
+            ) : (
+              <NavLink
+                key={l.to}
+                to={l.to}
+                end={l.end}
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  `px-4 py-3 rounded-xl text-base font-semibold transition ${isActive ? 'text-brand-700 bg-brand-50' : 'text-ink-800 hover:bg-ink-50'}`
+                }
+              >
+                {l.label}
+              </NavLink>
+            )
+          )}
           <div className="grid grid-cols-2 gap-2 mt-2">
             <button onClick={() => { setOpen(false); openModal('signin') }} className="btn-secondary">
               <LogIn className="h-4 w-4" /> Sign In
