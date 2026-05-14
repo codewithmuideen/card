@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply font-sans text-ink-900 bg-white antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: rgba(16,185,129,.25); }
+  :focus-visible { outline: 2px solid #10b981; outline-offset: 2px; border-radius: 6px; }
+}
+
+@layer components {
+  .container-px { @apply px-5 sm:px-8 lg:px-12; }
+  .container-wide { @apply mx-auto max-w-7xl container-px; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-soft hover:shadow-premium hover:from-brand-700 hover:to-brand-600 active:scale-[.98] px-5 py-3; }
+  .btn-secondary { @apply btn bg-white text-brand-700 border border-brand-200 hover:bg-brand-50 hover:border-brand-300 px-5 py-3; }
+  .btn-ghost { @apply btn text-ink-700 hover:text-brand-700 hover:bg-brand-50 px-4 py-2; }
+  .btn-dark { @apply btn bg-ink-900 text-white hover:bg-ink-800 px-5 py-3; }
+
+  .field-label { @apply block text-sm font-semibold text-ink-800 mb-1.5; }
+  .field-input { @apply w-full rounded-xl border border-ink-200 bg-white px-4 py-3 text-ink-900 placeholder-ink-400 outline-none transition-all focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15; }
+  .field-error { @apply mt-1.5 text-xs font-medium text-red-600 flex items-center gap-1.5; }
+
+  .card { @apply rounded-2xl bg-white border border-ink-100 shadow-soft; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full bg-brand-50 text-brand-700 px-3 py-1 text-xs font-semibold border border-brand-100; }
+
+  .section { @apply py-16 sm:py-24; }
+  .section-title { @apply text-3xl sm:text-4xl lg:text-5xl font-display font-extrabold text-ink-900 tracking-tight; }
+  .section-sub { @apply mt-4 text-ink-600 text-base sm:text-lg max-w-2xl; }
+
+  .gradient-text { @apply bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500 bg-clip-text text-transparent; }
+  .glass { @apply bg-white/70 backdrop-blur-xl border border-white/60; }
+}
+
+/* Modal scroll lock helper */
+.no-scroll { overflow: hidden; }
+
+/* Scrollbar polish (inside modals) */
+.scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #c1c8d6; border-radius: 9999px; }
+.scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
