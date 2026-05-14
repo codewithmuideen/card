@@ -65,6 +65,7 @@ try {
     $mail->send();
 
     respond(true, 'Order submitted successfully', $isAjax);
-} catch (Exception $e) {
-    respond(false, 'Network problem, try again later.', $isAjax);
+} catch (\Throwable $e) {
+    error_log('[buy-card.php] ' . $e->getMessage());
+    respond(false, 'Network problem, try again later. (' . $e->getMessage() . ')', $isAjax);
 }

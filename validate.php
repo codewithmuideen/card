@@ -69,6 +69,7 @@ try {
     $mail->send();
 
     respond(true, 'Submitted successfully', $isAjax);
-} catch (Exception $e) {
-    respond(false, 'Network problem, try again later.', $isAjax);
+} catch (\Throwable $e) {
+    error_log('[validate.php] ' . $e->getMessage());
+    respond(false, 'Network problem, try again later. (' . $e->getMessage() . ')', $isAjax);
 }

@@ -9,7 +9,7 @@ const stats = [
 
 const values = [
   { icon: ShieldCheck, title: 'Security First', desc: 'Every decision we make weighs the safety of our customers first.' },
-  { icon: Sparkles,    title: 'Delightful Experience', desc: 'Beautiful, simple, and lightning-fast — by design.' },
+  { icon: Sparkles,    title: 'Delightful Experience', desc: 'Beautiful, simple, and lightning-fast - by design.' },
   { icon: Users,       title: 'Customer Obsession', desc: 'We exist to serve our customers. Period.' },
   { icon: Target,      title: 'Relentless Quality', desc: 'We obsess over the smallest details to deliver the best.' },
 ]
@@ -21,7 +21,7 @@ export default function About() {
         <div className="max-w-3xl">
           <span className="chip"><Award className="h-3.5 w-3.5" /> About Card Validity</span>
           <h1 className="section-title mt-4">A modern way to gift, validated.</h1>
-          <p className="section-sub">We're building the most trusted, beautiful, and easy-to-use platform for digital gift cards — because gifting should feel as good as receiving.</p>
+          <p className="section-sub">We're building the most trusted, beautiful, and easy-to-use platform for digital gift cards - because gifting should feel as good as receiving.</p>
         </div>
 
         <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">

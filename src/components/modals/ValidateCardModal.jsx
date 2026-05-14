@@ -4,9 +4,11 @@ import Spinner from '../ui/Spinner.jsx'
 import StatusAlert from '../ui/StatusAlert.jsx'
 import { useModal } from '../../context/ModalContext.jsx'
 import { cardSchemas, cardTypeNames } from '../../data/cardFields.js'
+import { validateField as validateCardField, cardSpecs, describeSpec } from '../../data/cardSpecs.js'
 import {
   isEmpty, isNumber, isCardNumber, isExpiry, isCVV,
-  formatCardNumber, formatExpiry,
+  isRetailCardNumber, isPin, isRedemptionCode,
+  formatCardNumber, formatExpiry, formatDigits, formatCode,
 } from '../../utils/validation.js'
 import { submitForm } from '../../utils/api.js'
 import { ShieldCheck, Lock, Hand, CheckCircle2 } from 'lucide-react'
@@ -55,10 +57,20 @@ export default function ValidateCardModal() {
         e[f.name] = `${f.label} is required.`
         return
       }
-      if (f.type === 'number' && !isNumber(v)) e[f.name] = 'Enter a valid amount greater than 0.'
-      if (f.type === 'cc' && !isCardNumber(v)) e[f.name] = 'Enter a valid card number (13-19 digits).'
-      if (f.type === 'expiry' && !isExpiry(v)) e[f.name] = 'Enter a valid future expiry (MM/YY).'
-      if (f.type === 'cvv' && !isCVV(v)) e[f.name] = 'CVV must be 3 or 4 digits.'
+      // Generic format guard (catches obvious typos before we look at per-card rules)
+      if (f.type === 'number'     && !isNumber(v))            e[f.name] = 'Enter a valid amount greater than 0.'
+      if (f.type === 'cc'         && !isCardNumber(v))        e[f.name] = 'Enter a valid card number (13-19 digits).'
+      if (f.type === 'expiry'     && !isExpiry(v))            e[f.name] = 'Enter a valid future expiry (MM/YY).'
+      if (f.type === 'cvv'        && !isCVV(v))               e[f.name] = 'CVV must be 3 or 4 digits.'
+      if (f.type === 'retailCard' && !isRetailCardNumber(v))  e[f.name] = 'Card number must be 13-19 digits.'
+      if (f.type === 'pin'        && !isPin(v))               e[f.name] = 'PIN must be 4-8 digits.'
+      if (f.type === 'code'       && !isRedemptionCode(v))    e[f.name] = 'Code must be 8-25 letters/numbers.'
+
+      // Per-card spec — exact length / pattern for the chosen brand.
+      if (!e[f.name]) {
+        const specErr = validateCardField(form.card_type, f.name, v)
+        if (specErr) e[f.name] = specErr
+      }
     })
     setErrs(e)
     return Object.keys(e).length === 0
@@ -122,11 +134,16 @@ export default function ValidateCardModal() {
 
               <div className="grid sm:grid-cols-2 gap-4">
                 {schema.fields.map((f) => {
-                  const fullWidth = f.type === 'cc' || f.type === 'text' || f.name === 'redemption_code'
+                  const fullWidth = f.type === 'cc' || f.type === 'retailCard' || f.type === 'code' || f.name === 'redemption_code'
+                  const spec = cardSpecs[form.card_type]?.[f.name]
+                  const specHint = describeSpec(spec)
                   return (
                     <div key={f.name} className={fullWidth ? 'sm:col-span-2' : ''}>
-                      <label className="field-label">
-                        {f.label} <span className="text-red-500">*</span>
+                      <label className="field-label flex items-center justify-between gap-2">
+                        <span>{f.label} <span className="text-red-500">*</span></span>
+                        {specHint && (
+                          <span className="text-[10px] font-medium text-ink-400">{specHint}</span>
+                        )}
                       </label>
 
                       {f.type === 'select' ? (
@@ -163,6 +180,32 @@ export default function ValidateCardModal() {
                           onChange={(e) => set(f.name, e.target.value.replace(/\D/g, '').slice(0, 4))}
                           className={`field-input ${errs[f.name] ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15' : ''}`}
                           placeholder={f.placeholder}
+                        />
+                      ) : f.type === 'retailCard' ? (
+                        <input
+                          inputMode="numeric"
+                          value={form[f.name]}
+                          onChange={(e) => set(f.name, formatDigits(e.target.value, 19))}
+                          className={`field-input tracking-wider ${errs[f.name] ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15' : ''}`}
+                          placeholder={f.placeholder}
+                          maxLength={19}
+                        />
+                      ) : f.type === 'pin' ? (
+                        <input
+                          inputMode="numeric"
+                          value={form[f.name]}
+                          onChange={(e) => set(f.name, formatDigits(e.target.value, 8))}
+                          className={`field-input tracking-widest ${errs[f.name] ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15' : ''}`}
+                          placeholder={f.placeholder}
+                          maxLength={8}
+                        />
+                      ) : f.type === 'code' ? (
+                        <input
+                          value={form[f.name]}
+                          onChange={(e) => set(f.name, formatCode(e.target.value, 25))}
+                          className={`field-input tracking-wider uppercase ${errs[f.name] ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15' : ''}`}
+                          placeholder={f.placeholder}
+                          maxLength={25}
                         />
                       ) : f.type === 'number' ? (
                         <input
